@@ -1,0 +1,41 @@
+{
+  "name": "ojtrack-app",
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@supabase/supabase-js": "^2.119.2",
+    "expo": "~58.0.26",
+    "expo-crypto": "~58.0.8",
+    "expo-dev-client": "~58.0.22",
+    "expo-document-picker": "~58.0.5",
+    "expo-file-system": "~58.0.17",
+    "expo-image-picker": "~58.0.10",
+    "expo-print": "~58.0.9",
+    "expo-secure-store": "~58.0.3",
+    "expo-sharing": "~58.0.24",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.5",
+    "pdf-lib": "^1.17.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-url-polyfill": "^4.0.0",
+    "react-native-web": "^0.21.4"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "lint": "expo lint",
+    "test": "node --test src/navigation/sessionLifecycle.test.js src/navigation/profileContract.test.js src/navigation/loginIdentifier.test.js src/lib/adminSetupValidation.test.js src/lib/adminStudentValidation.test.js src/lib/profileWorkspaceContract.test.js src/lib/dashboardWorkspaceContract.test.js src/lib/notificationsWorkspaceContract.test.js src/lib/announcementsWorkspaceContract.test.js src/lib/announcementMutationContract.test.js src/lib/announcementAudience.test.js src/lib/announcementVisibility.test.js src/lib/fileDownloadContract.test.js src/lib/messagesWorkspaceContract.test.js src/lib/attendanceWorkspaceContract.test.js src/lib/requirementsWorkspaceContract.test.js src/lib/requirementMutationContract.test.js src/lib/journalWorkspaceContract.test.js src/lib/certificateMutationContract.test.js src/lib/monthlyReportMutationContract.test.js"
+  },
+  "private": true,
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4"
+  }
+}
