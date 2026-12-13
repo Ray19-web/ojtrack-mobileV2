@@ -39,10 +39,39 @@ export function buildCertificatePdfBytes(cert) {
   lines.push('0.05 0.23 0.40 RG 2.2 w 22 22 798 551 re S');
   lines.push('0.05 0.23 0.40 RG 0.8 w 28 28 786 539 re S 0 G');
 
-  const company = String(cert?.company_name || 'HOST TRAINING ESTABLISHMENT').toUpperCase();
-  const studentName = String(cert?.student_name || 'STUDENT TRAINEE').toUpperCase();
-  const certNo = cert?.certificate_no || '—';
-  const issuedDate = formatIssuedDate(cert?.issued_at);
+  const rawSnapshot = cert?.rendered_snapshot || cert?.snapshot || {};
+  let snapshot = rawSnapshot;
+  if (typeof rawSnapshot === 'string') {
+    try { snapshot = JSON.parse(rawSnapshot); } catch { snapshot = {}; }
+  }
+  if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) snapshot = {};
+  const company = String(cert?.company_name || snapshot.company_name || 'HOST TRAINING ESTABLISHMENT').toUpperCase();
+  const studentName = String(cert?.student_name || snapshot.student_name || 'STUDENT TRAINEE').toUpperCase();
+  const certNo = cert?.certificate_no || snapshot.certificate_no || '—';
+  const issuedDate = formatIssuedDate(cert?.issued_at || snapshot.issued_at);
+  const program = String(cert?.program_code || snapshot.program_code || snapshot.program_name || '—');
+  const renderedHours = cert?.rendered_hours ?? snapshot.rendered_hours ?? (cert?.official_rendered_minutes != null ? Number(cert.official_rendered_minutes) / 60 : snapshot.official_rendered_minutes != null ? Number(snapshot.official_rendered_minutes) / 60 : null);
+  const requiredHours = cert?.required_hours ?? snapshot.required_hours ?? null;
+  const coordinator = String(cert?.coordinator_name || snapshot.coordinator_name || snapshot.coordinator || '—');
+  const supervisor = String(
+    cert?.supervisor_name
+    || cert?.signatory_name
+    || snapshot.supervisor_name
+    || snapshot.company_supervisor_name
+    || snapshot.supervisor
+    || snapshot.signatory_name
+    || snapshot.signatory
+    || '',
+  ).trim();
+  const supervisorRole = String(
+    cert?.supervisor_role
+    || cert?.signatory_title
+    || snapshot.supervisor_role
+    || snapshot.supervisor_title
+    || snapshot.position_title
+    || snapshot.signatory_title
+    || 'Training Supervisor',
+  ).trim();
 
   // Header
   const rep = 'Republic of the Philippines';
@@ -66,15 +95,19 @@ export function buildCertificatePdfBytes(cert) {
   lines.push('0.45 0.48 0.52 RG 0.8 w 220 318 m 622 318 l S 0 G');
 
   // Body
-  const body1 = `This is to certify that the student successfully completed the required OJT training hours at ${cert?.company_name || 'the host company'}.`;
+  const body1 = `This is to certify that the student successfully completed the required OJT training hours at ${company}.`;
   addText('F1', 11, centerX(body1, 11, false), 282, body1, '0.15 0.17 0.2');
 
-  const body2 = 'In recognition of dedication, commitment, and performance during the On-the-Job Training program.';
-  addText('F3', 10.5, centerX(body2, 10.5, false), 226, body2, '0.35 0.38 0.42');
+  const detail = `Program: ${program}   |   Official hours: ${renderedHours != null ? Number(renderedHours).toFixed(2) : '—'}${requiredHours != null ? ` / ${requiredHours}` : ''}`;
+  addText('F1', 9.5, centerX(detail, 9.5, false), 250, detail, '0.35 0.38 0.42');
+
+  const body2 = `In recognition of dedication, commitment, and performance during the On-the-Job Training program under ${coordinator}.`;
+  addText('F3', 10.5, centerX(body2, 10.5, false), 218, body2, '0.35 0.38 0.42');
 
   // Signatures
   lines.push('0.35 0.38 0.42 RG 0.8 w 120 148 m 310 148 l S 0 G');
-  addText('F1', 10, centerX('Training Supervisor', 10, false, 215), 132, 'Training Supervisor', '0.35 0.38 0.42');
+  if (supervisor) addText('F2', 10, centerX(supervisor, 10, true, 215), 132, supervisor, '0.35 0.38 0.42');
+  addText('F1', 9, centerX(supervisorRole, 9, false, 215), 118, supervisorRole, '0.35 0.38 0.42');
 
   lines.push('0.35 0.38 0.42 RG 0.8 w 532 148 m 722 148 l S 0 G');
   addText('F2', 11, centerX(issuedDate, 11, true, 627), 132, issuedDate);
